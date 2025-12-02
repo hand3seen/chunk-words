@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chunk Builder — Word Endings Practice</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #020617;
+      --card: #020617;
+      --card-soft: rgba(15, 23, 42, 0.9);
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.1);
+      --accent-weak: #38bdf8;
+      --text-main: #e5e7eb;
+      --text-sub: #9ca3af;
+      --text-quiet: #6b7280;
+      --danger: #f97373;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --gap: 16px;
+      --shadow-soft: 0 22px 60px rgba(0, 0, 0, 0.55);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #1e293b 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1040px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(15,23,42,0.95));
+      border-radius: 26px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-badge {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-quiet);
+      background: radial-gradient(circle at top left, rgba(148,163,184,0.28), transparent 60%);
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      max-width: 540px;
+    }
+
+    .steps {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-quiet);
+    }
+
+    .step-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed rgba(148,163,184,0.35);
+      background: rgba(15,23,42,0.9);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-pill span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 840px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card-soft);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      padding: 14px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top center, rgba(148,163,184,0.16), transparent 58%);
+      opacity: 0.5;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--text-sub);
+    }
+
+    .panel-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: var(--text-quiet);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .panel-body {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-quiet);
+      line-height: 1.4;
+    }
+
+    /* Ending cards */
+
+    .ending-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 8px;
+    }
+
+    .ending-card {
+      border-radius: var(--radius-md);
+      padding: 10px 10px 9px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: linear-gradient(145deg, rgba(15,23,42,0.9), rgba(15,23,42,0.96));
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, border-color 0.12s ease-out, background 0.12s ease-out;
+    }
+
+    .ending-card small {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-quiet);
+    }
+
+    .ending-card span {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .ending-card code {
+      font-size: 0.7rem;
+      color: var(--text-sub);
+    }
+
+    .ending-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(15,23,42,0.75);
+      border-color: rgba(248,250,252,0.65);
+    }
+
+    .ending-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.7), 0 16px 40px rgba(22,163,74,0.5);
+      background: linear-gradient(135deg, #16a34a, #4ade80);
+      color: #022c22;
+    }
+
+    .ending-card.active small,
+    .ending-card.active code {
+      color: rgba(15,23,42,0.9);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .button {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148,163,184,0.65);
+      padding: 5px 10px;
+      background: rgba(15,23,42,0.95);
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease-out, border-color 0.12s ease-out, transform 0.08s ease-out, box-shadow 0.08s ease-out;
+    }
+
+    .button:hover {
+      background: rgba(15,23,42,0.99);
+      border-color: rgba(248,250,252,0.7);
+      transform: translateY(-0.5px);
+      box-shadow: 0 8px 22px rgba(15,23,42,0.6);
+    }
+
+    .button-ghost {
+      background: transparent;
+      border-style: dashed;
+      border-color: rgba(148,163,184,0.45);
+    }
+
+    .button-ghost:hover {
+      background: rgba(15,23,42,0.9);
+      border-style: solid;
+    }
+
+    /* Builder side */
+
+    .builder-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .builder-labels {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.8rem;
+      color: var(--text-quiet);
+    }
+
+    .builder-labels span {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+    }
+
+    .builder-big {
+      flex: 1;
+      min-width: 0;
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      border: 2px dashed rgba(148,163,184,0.7);
+      background: radial-gradient(circle at top left, rgba(15,23,42,1), rgba(15,23,42,0.96));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .builder-big::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at 10% 0, rgba(34,197,94,0.08), transparent 55%);
+      pointer-events: none;
+    }
+
+    .builder-word-labels {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-quiet);
+    }
+
+    .builder-word {
+      font-size: 2.1rem;
+      letter-spacing: 0.12em;
+      text-transform: lowercase;
+      display: flex;
+      align-items: baseline;
+      gap: 1px;
+    }
+
+    .builder-prefix {
+      min-width: 1.2em;
+      text-align: right;
+      color: var(--text-main);
+      opacity: 0.95;
+    }
+
+    .builder-ending {
+      font-weight: 700;
+      color: var(--accent-weak);
+    }
+
+    .builder-blank {
+      color: rgba(148,163,184,0.55);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: var(--radius-pill);
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(148,163,184,0.7);
+      color: var(--text-sub);
+    }
+
+    .builder-big.real {
+      border-style: solid;
+      border-color: var(--accent);
+      background: radial-gradient(circle at top left, rgba(16,185,129,0.1), rgba(15,23,42,1));
+      box-shadow: 0 12px 35px rgba(22,163,74,0.5);
+    }
+
+    .builder-big.nonsense {
+      border-style: dashed;
+      border-color: rgba(148,163,184,0.7);
+    }
+
+    .status-pill.real {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #bbf7d0;
+    }
+
+    .status-pill.nonsense {
+      background: rgba(15,23,42,0.94);
+      border-style: dashed;
+      color: var(--text-quiet);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .status-dot.nonsense {
+      background: var(--danger);
+      opacity: 0.8;
+    }
+
+    .status-dot.idle {
+      background: rgba(148,163,184,0.7);
+    }
+
+    .builder-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-quiet);
+    }
+
+    .input-group label {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+    }
+
+    .prefix-input {
+      width: 40px;
+      padding: 5px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.97);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      text-align: center;
+      text-transform: lowercase;
+    }
+
+    .prefix-input:focus {
+      outline: none;
+      border-color: var(--accent-weak);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.8);
+    }
+
+    .letters-wrap {
+      margin-top: 6px;
+      border-radius: 13px;
+      border: 1px dashed rgba(148,163,184,0.5);
+      padding: 6px;
+      background: radial-gradient(circle at top left, rgba(15,23,42,1), rgba(15,23,42,0.95));
+    }
+
+    .letters-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-quiet);
+      margin-bottom: 4px;
+    }
+
+    .letters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(26px, 1fr));
+      gap: 4px;
+    }
+
+    .letter-btn {
+      border-radius: 9px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.96);
+      font-size: 0.78rem;
+      padding: 4px 0;
+      color: var(--text-sub);
+      text-transform: lowercase;
+      cursor: pointer;
+      transition: background 0.12s ease-out, border-color 0.12s ease-out, transform 0.08s ease-out, box-shadow 0.08s ease-out;
+    }
+
+    .letter-btn:hover {
+      background: rgba(15,23,42,0.99);
+      border-color: rgba(248,250,252,0.8);
+      transform: translateY(-0.5px);
+      box-shadow: 0 6px 16px rgba(15,23,42,0.6);
+    }
+
+    .letter-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .letter-btn.active {
+      border-color: var(--accent);
+      background: rgba(34,197,94,0.12);
+      color: #bbf7d0;
+    }
+
+    .real-words-list {
+      font-size: 0.78rem;
+      color: var(--text-quiet);
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 1px dashed rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.95);
+      line-height: 1.5;
+    }
+
+    .real-words-list strong {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+      color: var(--text-sub);
+    }
+
+    .real-words-list span {
+      color: var(--text-main);
+    }
+
+    .real-words-list code {
+      font-size: 0.8rem;
+      color: var(--accent-weak);
+    }
+
+    footer {
+      margin-top: 4px;
+      font-size: 0.7rem;
+      color: var(--text-quiet);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    footer span {
+      opacity: 0.85;
+    }
+
+    footer code {
+      font-size: 0.7rem;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <div class="title">
+          Chunk Builder
+          <span class="title-badge">Word Endings Lab</span>
+        </div>
+        <div class="subtitle">
+          Practice reading and building words by combining a <strong>starting sound</strong> with a
+          <strong>chunk ending</strong> (like <code>-unk</code> or <code>-ike</code>). Great for small group fluency work.
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step-pill">
+          <span>Step 1</span>
+          Choose an ending chunk.
+        </div>
+        <div class="step-pill">
+          <span>Step 2</span>
+          Pick a starting letter (or type your own).
+        </div>
+        <div class="step-pill">
+          <span>Step 3</span>
+          Read the word. Green = real word we know.
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: Ending cards -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Ending Cards</div>
+          <div class="panel-tag">Pick a chunk</div>
+        </div>
+        <div class="panel-body">
+          <div class="hint">
+            Each card is a <strong>word ending</strong>. Click one to set the
+            chunk in the big builder. Students can read down the column:
+            <em>“onk, onk, onk”</em> before adding starting sounds.
+          </div>
+
+          <div class="ending-grid" id="endingGrid">
+            <!-- Ending cards injected here -->
+          </div>
+
+          <div class="controls-row">
+            <button class="button" id="randomEndingBtn">
+              🎲 Random Ending
+            </button>
+            <button class="button button-ghost" id="clearPrefixBtn">
+              ⌫ Clear starting letter
+            </button>
+          </div>
+
+          <div class="real-words-list" id="realWordsHint">
+            <strong>Sample real words:</strong><br />
+            <span>(select an ending to see a list)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Builder -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Big Builder</div>
+          <div class="panel-tag">Your word • Real word?</div>
+        </div>
+        <div class="panel-body">
+          <div class="builder-top-row">
+            <div class="builder-big" id="builderBig">
+              <div class="builder-word-labels">Your word</div>
+              <div class="builder-word">
+                <span class="builder-prefix builder-blank" id="builderPrefix">_</span>
+                <span class="builder-ending" id="builderEnding">unk</span>
+              </div>
+              <div class="status-pill" id="statusPill">
+                <span class="status-dot idle" id="statusDot"></span>
+                <span id="statusText">Waiting for a word…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="builder-input-row">
+            <div class="input-group">
+              <label for="prefixInput">Starting letter</label>
+              <input
+                id="prefixInput"
+                class="prefix-input"
+                type="text"
+                maxlength="1"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <button class="button button-ghost" id="shuffleLetterBtn">
+              🔀 Try another letter
+            </button>
+          </div>
+
+          <div class="letters-wrap">
+            <div class="letters-label">Tap a starting letter</div>
+            <div class="letters-grid" id="lettersGrid">
+              <!-- A–Z letters injected -->
+            </div>
+          </div>
+
+          <div class="hint">
+            <strong>Teacher tip:</strong> Ask students, “Is that a word you know?”
+            If the outline turns <span style="color:#4ade80;">green</span>, it’s a word
+            from our list. If not, it might be a <em>nonsense word</em> — and those
+            are great for practice too.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Chunk Builder · Short & long vowel endings practice</span>
+      <span>Built for small group reading · <code>hand3seen · headmosh studio</code></span>
+    </footer>
+  </div>
+
+  <script>
+    // --- Config: endings and known real words ---------------------------------
+
+    const ENDINGS = [
+      { chunk: "onk", label: "-onk", note: "as in bonk, honk" },
+      { chunk: "unk", label: "-unk", note: "as in bunk, sunk" },
+      { chunk: "oat", label: "-oat", note: "as in boat, coat" },
+      { chunk: "eed", label: "-eed", note: "as in feed, seed" },
+      { chunk: "ell", label: "-ell", note: "as in bell, sell" },
+      { chunk: "ade", label: "-ade", note: "as in made, shade" },
+      { chunk: "ike", label: "-ike", note: "as in bike, hike" },
+      { chunk: "ash", label: "-ash", note: "as in cash, dash" },
+      { chunk: "est", label: "-est", note: "as in best, rest" },
+    ];
+
+    // Small word bank for "real word" highlighting
+    const REAL_WORDS_BY_ENDING = {
+      onk: ["bonk", "conk", "honk"],
+      unk: ["bunk", "dunk", "funk", "hunk", "junk", "punk", "sunk"],
+      oat: ["boat", "coat", "goat", "moat"],
+      eed: ["feed", "need", "reed", "seed", "weed"],
+      ell: ["bell", "cell", "fell", "sell", "tell", "well", "yell"],
+      ade: ["fade", "jade", "made", "shade", "trade"],
+      ike: ["bike", "hike", "like", "mike", "pike", "spike"],
+      ash: ["bash", "cash", "dash", "lash", "mash", "rash"],
+      est: ["best", "chest", "nest", "rest", "test", "west"],
+    };
+
+    // Flatten into a Set for quick "is this real?" lookup
+    const REAL_WORD_SET = new Set(
+      Object.values(REAL_WORDS_BY_ENDING).flat()
+    );
+
+    // --- DOM references -------------------------------------------------------
+
+    const endingGrid = document.getElementById("endingGrid");
+    const lettersGrid = document.getElementById("lettersGrid");
+    const builderBig = document.getElementById("builderBig");
+    const builderPrefix = document.getElementById("builderPrefix");
+    const builderEnding = document.getElementById("builderEnding");
+    const statusPill = document.getElementById("statusPill");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const prefixInput = document.getElementById("prefixInput");
+    const randomEndingBtn = document.getElementById("randomEndingBtn");
+    const clearPrefixBtn = document.getElementById("clearPrefixBtn");
+    const shuffleLetterBtn = document.getElementById("shuffleLetterBtn");
+    const realWordsHint = document.getElementById("realWordsHint");
+
+    // --- State ----------------------------------------------------------------
+
+    let currentEnding = ENDINGS[1]; // default: "unk"
+    let currentPrefix = "";
+    let lastClickedLetter = null;
+
+    // --- Helpers --------------------------------------------------------------
+
+    function renderEndings() {
+      endingGrid.innerHTML = "";
+      ENDINGS.forEach((ending) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "ending-card";
+        card.dataset.chunk = ending.chunk;
+
+        card.innerHTML = `
+          <small>ending</small>
+          <span>${ending.label}</span>
+          <code>${ending.note}</code>
+        `;
+
+        card.addEventListener("click", () => {
+          setCurrentEnding(ending.chunk);
+        });
+
+        endingGrid.appendChild(card);
+      });
+
+      setCurrentEnding(currentEnding.chunk, { skipRandom: true });
+    }
+
+    function renderLetters() {
+      lettersGrid.innerHTML = "";
+      const letters = "bcdfghjklmnpqrstvwxyz".split("");
+      letters.forEach((letter) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "letter-btn";
+        btn.textContent = letter;
+
+        btn.addEventListener("click", () => {
+          currentPrefix = letter;
+          lastClickedLetter = letter;
+          prefixInput.value = letter;
+          updateBuilder();
+          updateLetterActiveStates();
+        });
+
+        lettersGrid.appendChild(btn);
+      });
+    }
+
+    function updateLetterActiveStates() {
+      Array.from(lettersGrid.children).forEach((btn) => {
+        if (btn.textContent === currentPrefix) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    function setCurrentEnding(chunk, options = {}) {
+      const endingObj = ENDINGS.find((e) => e.chunk === chunk) || ENDINGS[0];
+      currentEnding = endingObj;
+
+      // Highlight active card
+      Array.from(endingGrid.children).forEach((card) => {
+        const isActive = card.dataset.chunk === endingObj.chunk;
+        card.classList.toggle("active", isActive);
+      });
+
+      // Update builder
+      builderEnding.textContent = endingObj.chunk;
+
+      // Update real words list
+      const real = REAL_WORDS_BY_ENDING[endingObj.chunk] || [];
+      if (real.length === 0) {
+        realWordsHint.innerHTML =
+          "<strong>Sample real words:</strong><br/><span>No sample list for this ending yet.</span>";
+      } else {
+        realWordsHint.innerHTML = `
+          <strong>Sample real words:</strong><br />
+          <span>For <code>-${endingObj.chunk}</code>: </span>
+          <code>${real.join(", ")}</code>
+        `;
+      }
+
+      updateBuilder();
+
+      if (!options.skipRandom) {
+        // When clicking "Random Ending", also clear prefix and status
+        currentPrefix = "";
+        prefixInput.value = "";
+        updateBuilder();
+        updateLetterActiveStates();
+      }
+    }
+
+    function updateBuilder() {
+      const prefixDisplay = currentPrefix || "_";
+
+      builderPrefix.textContent = prefixDisplay;
+      builderPrefix.classList.toggle("builder-blank", !currentPrefix);
+
+      const word = (currentPrefix + currentEnding.chunk).toLowerCase();
+
+      if (!currentPrefix) {
+        builderBig.classList.remove("real", "nonsense");
+        statusPill.classList.remove("real", "nonsense");
+        statusPill.classList.add("idle");
+        statusText.textContent = "Waiting for a word…";
+        statusDot.className = "status-dot idle";
+        return;
+      }
+
+      const isReal = REAL_WORD_SET.has(word);
+
+      builderBig.classList.toggle("real", isReal);
+      builderBig.classList.toggle("nonsense", !isReal);
+
+      statusPill.classList.remove("idle");
+      statusPill.classList.toggle("real", isReal);
+      statusPill.classList.toggle("nonsense", !isReal);
+
+      if (isReal) {
+        statusDot.className = "status-dot";
+        statusText.textContent = `"${word}" is a real word in our list.`;
+      } else {
+        statusDot.className = "status-dot nonsense";
+        statusText.textContent = `"${word}" is not on our list — try reading it as a nonsense word.`;
+      }
+    }
+
+    function randomEnding() {
+      const index = Math.floor(Math.random() * ENDINGS.length);
+      setCurrentEnding(ENDINGS[index].chunk);
+    }
+
+    function shuffleLetter() {
+      const letters = "bcdfghjklmnpqrstvwxyz".split("");
+      let choices = letters;
+      if (lastClickedLetter && letters.length > 1) {
+        choices = letters.filter((l) => l !== lastClickedLetter);
+      }
+      const letter = choices[Math.floor(Math.random() * choices.length)];
+      currentPrefix = letter;
+      lastClickedLetter = letter;
+      prefixInput.value = letter;
+      updateBuilder();
+      updateLetterActiveStates();
+    }
+
+    // --- Event wiring ---------------------------------------------------------
+
+    prefixInput.addEventListener("input", (e) => {
+      let value = e.target.value.toLowerCase().replace(/[^a-z]/g, "");
+      if (value.length > 1) value = value[0];
+      e.target.value = value;
+      currentPrefix = value;
+      updateBuilder();
+      updateLetterActiveStates();
+    });
+
+    randomEndingBtn.addEventListener("click", randomEnding);
+
+    clearPrefixBtn.addEventListener("click", () => {
+      currentPrefix = "";
+      prefixInput.value = "";
+      updateBuilder();
+      updateLetterActiveStates();
+    });
+
+    shuffleLetterBtn.addEventListener("click", shuffleLetter);
+
+    // --- Init -----------------------------------------------------------------
+
+    renderEndings();
+    renderLetters();
+    updateBuilder();
+  </script>
+</body>
+</html>
