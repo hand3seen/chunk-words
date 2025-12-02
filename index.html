@@ -601,7 +601,7 @@
           <div class="hint">
             Each card is a <strong>word ending</strong>. Click one to set the
             chunk in the big builder. Students can read down the column:
-            <em>“onk, onk, onk”</em> before adding starting sounds.
+            <em>“unk, unk, unk”</em> before adding starting sounds.
           </div>
 
           <div class="ending-grid" id="endingGrid">
@@ -689,28 +689,48 @@
     // --- Config: endings and known real words ---------------------------------
 
     const ENDINGS = [
-      { chunk: "onk", label: "-onk", note: "as in bonk, honk" },
-      { chunk: "unk", label: "-unk", note: "as in bunk, sunk" },
-      { chunk: "oat", label: "-oat", note: "as in boat, coat" },
-      { chunk: "eed", label: "-eed", note: "as in feed, seed" },
-      { chunk: "ell", label: "-ell", note: "as in bell, sell" },
-      { chunk: "ade", label: "-ade", note: "as in made, shade" },
-      { chunk: "ike", label: "-ike", note: "as in bike, hike" },
-      { chunk: "ash", label: "-ash", note: "as in cash, dash" },
-      { chunk: "est", label: "-est", note: "as in best, rest" },
+      { chunk: "onk",   label: "-onk",   note: "as in bonk, honk" },
+      { chunk: "unk",   label: "-unk",   note: "as in bunk, sunk" },
+      { chunk: "oat",   label: "-oat",   note: "as in boat, coat" },
+      { chunk: "eed",   label: "-eed",   note: "as in feed, seed" },
+      { chunk: "ell",   label: "-ell",   note: "as in bell, sell" },
+      { chunk: "ade",   label: "-ade",   note: "as in made, shade" },
+      { chunk: "ike",   label: "-ike",   note: "as in bike, hike" },
+      { chunk: "ash",   label: "-ash",   note: "as in cash, dash" },
+      { chunk: "est",   label: "-est",   note: "as in best, rest" },
+      { chunk: "ar",    label: "-ar",    note: "as in car, star" },
+      { chunk: "ain",   label: "-ain",   note: "as in rain, train" },
+      { chunk: "ay",    label: "-ay",    note: "as in day, play" },
+      { chunk: "oom",   label: "-oom",   note: "as in room, zoom" },
+      { chunk: "ool",   label: "-ool",   note: "as in cool, school" },
+      { chunk: "ought", label: "-ought", note: "as in thought, bought" },
+      { chunk: "ight",  label: "-ight",  note: "as in light, night" },
+      { chunk: "ure",   label: "-ure",   note: "as in cure, pure" },
+      { chunk: "own",   label: "-own",   note: "as in down, town" },
+      { chunk: "ound",  label: "-ound",  note: "as in found, sound" },
     ];
 
     // Small word bank for "real word" highlighting
     const REAL_WORDS_BY_ENDING = {
-      onk: ["bonk", "conk", "honk"],
-      unk: ["bunk", "dunk", "funk", "hunk", "junk", "punk", "sunk"],
-      oat: ["boat", "coat", "goat", "moat"],
-      eed: ["feed", "need", "reed", "seed", "weed"],
-      ell: ["bell", "cell", "fell", "sell", "tell", "well", "yell"],
-      ade: ["fade", "jade", "made", "shade", "trade"],
-      ike: ["bike", "hike", "like", "mike", "pike", "spike"],
-      ash: ["bash", "cash", "dash", "lash", "mash", "rash"],
-      est: ["best", "chest", "nest", "rest", "test", "west"],
+      onk:  ["bonk", "conk", "honk"],
+      unk:  ["bunk", "dunk", "funk", "hunk", "junk", "punk", "sunk"],
+      oat:  ["boat", "coat", "goat", "moat"],
+      eed:  ["feed", "need", "reed", "seed", "weed"],
+      ell:  ["bell", "cell", "fell", "sell", "tell", "well", "yell"],
+      ade:  ["fade", "jade", "made", "shade", "trade"],
+      ike:  ["bike", "hike", "like", "mike", "pike", "spike"],
+      ash:  ["bash", "cash", "dash", "lash", "mash", "rash"],
+      est:  ["best", "chest", "nest", "rest", "test", "west"],
+      ar:   ["bar", "car", "far", "jar", "star"],
+      ain:  ["rain", "pain", "main", "train"],
+      ay:   ["bay", "day", "hay", "may", "pay", "play", "stay"],
+      oom:  ["boom", "room", "zoom", "broom"],
+      ool:  ["cool", "pool", "school", "tool"],
+      ought:["bought", "brought", "fought", "thought"],
+      ight: ["bright", "fight", "light", "night", "sight"],
+      ure:  ["cure", "pure", "sure"],
+      own:  ["down", "town", "clown", "crown"],
+      ound: ["bound", "found", "hound", "round", "sound"],
     };
 
     // Flatten into a Set for quick "is this real?" lookup
